@@ -1,0 +1,43 @@
+### 1. Cadastrar novo usuário (Farmacêutico / Admin)
+POST http://localhost:8080/usuarios/save
+Content-Type: application/json
+
+{
+  "nome": "Luiz Carlos",
+  "email": "luiz@farmacia.com",
+  "login": "luiz.admin",
+  "senha": "123456",
+  "tipoUsuario": "ADMIN"
+}
+
+### 2. Listar todos os usuários (com paginação)
+GET http://localhost:8080/usuarios/findall?page=0&size=10
+Accept: application/json
+
+### 3. Buscar usuário por ID
+GET http://localhost:8080/usuarios/findbyid/1
+Accept: application/json
+
+### 4. Realizar Login
+POST http://localhost:8080/usuarios/login
+Content-Type: application/json
+
+{
+  "login": "luiz.admin",
+  "senha": "123456"
+}
+
+### 5. Atualizar usuário
+PUT http://localhost:8080/usuarios/update/1
+Content-Type: application/json
+
+{
+  "nome": "Luiz Carlos de Castro",
+  "email": "luiz@farmacia.com",
+  "login": "luiz.admin",
+  "senha": "novaSenha123",
+  "tipoUsuario": "FARMACEUTICO"
+}
+
+### 6. Deletar usuário
+DELETE http://localhost:8080/usuarios/delete/1
