@@ -1,9 +1,13 @@
 package br.com.ifba.repositoriowebback.usuario.service;
 
 import br.com.ifba.repositoriowebback.infraestructure.exception.BusinessException;
+import br.com.ifba.repositoriowebback.infraestructure.exception.ResourceNotFoundException;
+import br.com.ifba.repositoriowebback.infraestructure.exception.UnauthorizedException;
 import br.com.ifba.repositoriowebback.mapper.ObjectMapperUtil;
 import br.com.ifba.repositoriowebback.usuario.dto.UsuarioGetResponseDto;
+import br.com.ifba.repositoriowebback.usuario.dto.UsuarioLoginRequestDto;
 import br.com.ifba.repositoriowebback.usuario.dto.UsuarioPostRequestDto;
+import br.com.ifba.repositoriowebback.usuario.dto.UsuarioPutRequestDto;
 import br.com.ifba.repositoriowebback.usuario.entity.Usuario;
 import br.com.ifba.repositoriowebback.usuario.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +23,9 @@ import java.time.LocalDate;
 public class UsuarioService implements UsuarioIService {
 
     private final UsuarioRepository usuarioRepository;
+    private final ObjectMapperUtil objectMapperUtil;
+
+    // ---------------------- Entidade ----------------------
 
     @Override
     @Transactional
@@ -48,31 +55,14 @@ public class UsuarioService implements UsuarioIService {
     }
 
     @Override
-    public UsuarioGetResponseDto saveDto(UsuarioPostRequestDto dto) {
-        Usuario usuarioEntity = ObjectMapperUtil.map(dto, Usuario.class);
-        Usuario usuarioSalvo = this.save(usuarioEntity);
-        return ObjectMapperUtil.map(usuarioSalvo, UsuarioGetResponseDto.class);
-    }
-
-    @Override
     public Page<Usuario> findAll(Pageable pageable) {
         return usuarioRepository.findAll(pageable);
     }
 
     @Override
-    public Page<UsuarioGetResponseDto> findAllWithDto(Pageable pageable) {
-        return this.findAll(pageable).map(usuario -> ObjectMapperUtil.map(usuario, UsuarioGetResponseDto.class));
-    }
-
-    @Override
     public Usuario findById(Long id) {
         return usuarioRepository.findById(id)
-                .orElseThrow(() -> new BusinessException("Usuário não encontrado com o ID: " + id));
-    }
-
-    @Override
-    public UsuarioGetResponseDto findByIdWithDto(Long id) {
-        return ObjectMapperUtil.map(this.findById(id), UsuarioGetResponseDto.class);
+                .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado com o ID: " + id));
     }
 
     @Override
@@ -112,26 +102,43 @@ public class UsuarioService implements UsuarioIService {
     }
 
     @Override
-    public UsuarioGetResponseDto updateDto(Long id, UsuarioPostRequestDto dto) {
-        Usuario usuarioEntity = ObjectMapperUtil.map(dto, Usuario.class);
-        Usuario usuarioAtualizado = this.update(id, usuarioEntity);
-        return ObjectMapperUtil.map(usuarioAtualizado, UsuarioGetResponseDto.class);
-    }
-
-    @Override
     @Transactional
     public void delete(Long id) {
         this.findById(id);
         usuarioRepository.deleteById(id);
     }
 
+    // ---------------------- DTO (Entidade <-> DTO via ObjectMapperUtil) ----------------------
+
     @Override
-    public UsuarioGetResponseDto login(UsuarioPostRequestDto loginDto) {
-        if (loginDto.getLogin() == null || loginDto.getSenha() == null) {
-            return null;
-        }
+    public UsuarioGetResponseDto saveDto(UsuarioPostRequestDto dto) {
+        Usuario usuarioEntity = objectMapperUtil.map(dto, Usuario.class);
+        Usuario usuarioSalvo = this.save(usuarioEntity);
+        return objectMapperUtil.map(usuarioSalvo, UsuarioGetResponseDto.class);
+    }
+
+    @Override
+    public Page<UsuarioGetResponseDto> findAllWithDto(Pageable pageable) {
+        return this.findAll(pageable)
+                .map(usuario -> objectMapperUtil.map(usuario, UsuarioGetResponseDto.class));
+    }
+
+    @Override
+    public UsuarioGetResponseDto findByIdWithDto(Long id) {
+        return objectMapperUtil.map(this.findById(id), UsuarioGetResponseDto.class);
+    }
+
+    @Override
+    public UsuarioGetResponseDto updateDto(Long id, UsuarioPutRequestDto dto) {
+        Usuario usuarioEntity = objectMapperUtil.map(dto, Usuario.class);
+        Usuario usuarioAtualizado = this.update(id, usuarioEntity);
+        return objectMapperUtil.map(usuarioAtualizado, UsuarioGetResponseDto.class);
+    }
+
+    @Override
+    public UsuarioGetResponseDto login(UsuarioLoginRequestDto loginDto) {
         return usuarioRepository.findByLoginAndSenha(loginDto.getLogin(), loginDto.getSenha())
-                .map(usuario -> ObjectMapperUtil.map(usuario, UsuarioGetResponseDto.class))
-                .orElse(null);
+                .map(usuario -> objectMapperUtil.map(usuario, UsuarioGetResponseDto.class))
+                .orElseThrow(() -> new UnauthorizedException("Login ou senha inválidos"));
     }
 }

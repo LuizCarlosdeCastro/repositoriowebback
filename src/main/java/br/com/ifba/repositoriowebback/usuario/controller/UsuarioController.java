@@ -1,7 +1,9 @@
 package br.com.ifba.repositoriowebback.usuario.controller;
 
 import br.com.ifba.repositoriowebback.usuario.dto.UsuarioGetResponseDto;
+import br.com.ifba.repositoriowebback.usuario.dto.UsuarioLoginRequestDto;
 import br.com.ifba.repositoriowebback.usuario.dto.UsuarioPostRequestDto;
+import br.com.ifba.repositoriowebback.usuario.dto.UsuarioPutRequestDto;
 import br.com.ifba.repositoriowebback.usuario.service.UsuarioIService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -39,7 +41,7 @@ public class UsuarioController implements UsuarioIController {
 
     @Override
     @PutMapping(path = "/update/{id}")
-    public ResponseEntity<UsuarioGetResponseDto> update(@PathVariable("id") Long id, @RequestBody @Valid UsuarioPostRequestDto dto) {
+    public ResponseEntity<UsuarioGetResponseDto> update(@PathVariable("id") Long id, @RequestBody @Valid UsuarioPutRequestDto dto) {
         return ResponseEntity.ok(this.usuarioService.updateDto(id, dto));
     }
 
@@ -52,11 +54,7 @@ public class UsuarioController implements UsuarioIController {
 
     @Override
     @PostMapping("/login")
-    public ResponseEntity<UsuarioGetResponseDto> login(@RequestBody UsuarioPostRequestDto loginDto) {
-        UsuarioGetResponseDto response = usuarioService.login(loginDto);
-        if (response == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
-        return ResponseEntity.ok(response);
+    public ResponseEntity<UsuarioGetResponseDto> login(@RequestBody @Valid UsuarioLoginRequestDto loginDto) {
+        return ResponseEntity.ok(usuarioService.login(loginDto));
     }
 }
