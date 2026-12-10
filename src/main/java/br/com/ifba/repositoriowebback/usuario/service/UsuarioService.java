@@ -111,6 +111,7 @@ public class UsuarioService implements UsuarioIService {
     // ---------------------- DTO (Entidade <-> DTO via ObjectMapperUtil) ----------------------
 
     @Override
+    @Transactional
     public UsuarioGetResponseDto saveDto(UsuarioPostRequestDto dto) {
         Usuario usuarioEntity = objectMapperUtil.map(dto, Usuario.class);
         Usuario usuarioSalvo = this.save(usuarioEntity);
@@ -129,6 +130,7 @@ public class UsuarioService implements UsuarioIService {
     }
 
     @Override
+    @Transactional
     public UsuarioGetResponseDto updateDto(Long id, UsuarioPutRequestDto dto) {
         Usuario usuarioEntity = objectMapperUtil.map(dto, Usuario.class);
         Usuario usuarioAtualizado = this.update(id, usuarioEntity);
