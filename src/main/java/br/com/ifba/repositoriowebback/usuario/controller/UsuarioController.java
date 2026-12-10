@@ -1,9 +1,6 @@
 package br.com.ifba.repositoriowebback.usuario.controller;
 
-import br.com.ifba.repositoriowebback.usuario.dto.UsuarioGetResponseDto;
-import br.com.ifba.repositoriowebback.usuario.dto.UsuarioLoginRequestDto;
-import br.com.ifba.repositoriowebback.usuario.dto.UsuarioPostRequestDto;
-import br.com.ifba.repositoriowebback.usuario.dto.UsuarioPutRequestDto;
+import br.com.ifba.repositoriowebback.usuario.dto.*;
 import br.com.ifba.repositoriowebback.usuario.service.UsuarioIService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +9,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 
 @RestController
 @RequestMapping("/usuarios")
@@ -22,9 +22,10 @@ public class UsuarioController implements UsuarioIController {
     private final UsuarioIService usuarioService;
 
     @Override
-    @GetMapping(path = "/findall")
-    public ResponseEntity<Page<UsuarioGetResponseDto>> findAll(Pageable pageable) {
-        return ResponseEntity.status(HttpStatus.OK).body(this.usuarioService.findAllWithDto(pageable));
+    @GetMapping("/findall")
+    public ResponseEntity<Page<UsuarioGetResponseDto>> findAll(
+            @PageableDefault(page = 0, size = 10, sort = "id") Pageable pageable) {
+        return ResponseEntity.ok(usuarioService.findAll(pageable));
     }
 
     @Override
@@ -56,5 +57,10 @@ public class UsuarioController implements UsuarioIController {
     @PostMapping("/login")
     public ResponseEntity<UsuarioGetResponseDto> login(@RequestBody @Valid UsuarioLoginRequestDto loginDto) {
         return ResponseEntity.ok(usuarioService.login(loginDto));
+    }
+
+    @GetMapping("/cep/{cep}")
+    public ResponseEntity<EnderecoResponseDto> buscarCep(@PathVariable String cep) {
+        return ResponseEntity.ok(usuarioService.buscarEnderecoPorCep(cep));
     }
 }

@@ -42,3 +42,11 @@ Content-Type: application/json
 
 ### 6. Deletar usuário
 DELETE http://localhost:8080/usuarios/delete/1
+
+### 1. Testar Paginação no FindAll
+GET http://localhost:8080/usuarios/findall?page=0&size=2&sort=nome,asc
+Accept: application/json
+
+### 2. Testar Consumo de API com WebClient (ViaCEP)
+GET http://localhost:8080/usuarios/cep/44876282
+Accept: application/json

@@ -4,10 +4,7 @@ import br.com.ifba.repositoriowebback.infraestructure.exception.BusinessExceptio
 import br.com.ifba.repositoriowebback.infraestructure.exception.ResourceNotFoundException;
 import br.com.ifba.repositoriowebback.infraestructure.exception.UnauthorizedException;
 import br.com.ifba.repositoriowebback.mapper.ObjectMapperUtil;
-import br.com.ifba.repositoriowebback.usuario.dto.UsuarioGetResponseDto;
-import br.com.ifba.repositoriowebback.usuario.dto.UsuarioLoginRequestDto;
-import br.com.ifba.repositoriowebback.usuario.dto.UsuarioPostRequestDto;
-import br.com.ifba.repositoriowebback.usuario.dto.UsuarioPutRequestDto;
+import br.com.ifba.repositoriowebback.usuario.dto.*;
 import br.com.ifba.repositoriowebback.usuario.entity.Usuario;
 import br.com.ifba.repositoriowebback.usuario.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +12,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import java.time.LocalDate;
 
@@ -24,6 +22,7 @@ public class UsuarioService implements UsuarioIService {
 
     private final UsuarioRepository usuarioRepository;
     private final ObjectMapperUtil objectMapperUtil;
+    private final WebClient webClient;
 
     // ---------------------- Entidade ----------------------
 
@@ -55,8 +54,9 @@ public class UsuarioService implements UsuarioIService {
     }
 
     @Override
-    public Page<Usuario> findAll(Pageable pageable) {
-        return usuarioRepository.findAll(pageable);
+    public Page<UsuarioGetResponseDto> findAll(Pageable pageable) {
+        return usuarioRepository.findAll(pageable)
+                .map(usuario -> objectMapperUtil.map(usuario, UsuarioGetResponseDto.class));
     }
 
     @Override
@@ -140,5 +140,14 @@ public class UsuarioService implements UsuarioIService {
         return usuarioRepository.findByLoginAndSenha(loginDto.getLogin(), loginDto.getSenha())
                 .map(usuario -> objectMapperUtil.map(usuario, UsuarioGetResponseDto.class))
                 .orElseThrow(() -> new UnauthorizedException("Login ou senha inválidos"));
+    }
+
+    public EnderecoResponseDto buscarEnderecoPorCep(String cep) {
+        return this.webClient
+                .get()
+                .uri("/{cep}/json/", cep)
+                .retrieve()
+                .bodyToMono(EnderecoResponseDto.class)
+                .block();
     }
 }
