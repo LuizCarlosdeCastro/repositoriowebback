@@ -50,3 +50,8 @@ Accept: application/json
 ### 2. Testar Consumo de API com WebClient (ViaCEP)
 GET http://localhost:8080/usuarios/cep/44876282
 Accept: application/json
+### Pedir novo código por e-mail
+POST http://localhost:8080/usuarios/codigo
+Content-Type: application/json
+
+{ "email": "maria@email.com" }

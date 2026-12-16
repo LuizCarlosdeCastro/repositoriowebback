@@ -1,6 +1,10 @@
 package br.com.ifba.repositoriowebback.usuario.controller;
 
-import br.com.ifba.repositoriowebback.usuario.dto.*;
+import br.com.ifba.repositoriowebback.usuario.dto.EnderecoResponseDto;
+import br.com.ifba.repositoriowebback.usuario.dto.UsuarioGetResponseDto;
+import br.com.ifba.repositoriowebback.usuario.dto.UsuarioLoginRequestDto;
+import br.com.ifba.repositoriowebback.usuario.dto.UsuarioPostRequestDto;
+import br.com.ifba.repositoriowebback.usuario.dto.UsuarioPutRequestDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;

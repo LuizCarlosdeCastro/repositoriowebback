@@ -1,8 +1,11 @@
 package br.com.ifba.repositoriowebback.infraestructure.exception;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -12,9 +15,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
-
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 /** Tratamento centralizado e padronizado de exceções da API. */
 @Slf4j
@@ -73,6 +73,12 @@ public class GlobalExceptionHandler {
         log.error("Corpo da requisição inválido", exception);
         return construirMensagemDeErro(exception, "Corpo da requisição ausente ou malformado",
                 HttpStatus.BAD_REQUEST, request);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Object> handleIntegridade(final DataIntegrityViolationException exception,
+                                                    final WebRequest request) {
+        return construirMensagemDeErro(exception, "Registro em uso ou duplicado", HttpStatus.CONFLICT, request);
     }
 
     /** Qualquer exceção não prevista vira um 500 sem vazar detalhes internos. */

@@ -1,10 +1,15 @@
 package br.com.ifba.repositoriowebback.usuario.entity;
 
 import br.com.ifba.repositoriowebback.infraestructure.entity.PersistenceEntity;
-import jakarta.persistence.*;
-import lombok.*;
-
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
 import java.time.LocalDate;
+
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "usuarios")
@@ -31,4 +36,9 @@ public class Usuario extends PersistenceEntity {
 
     @Column(name = "data_cadastro")
     private LocalDate dataCadastro;
+
+    private boolean confirmado;
+    private String codigoHash;
+    private java.time.LocalDateTime codigoExpira;
+    private int tentativas;
 }

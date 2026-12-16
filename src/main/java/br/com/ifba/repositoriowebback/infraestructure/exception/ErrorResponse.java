@@ -1,10 +1,9 @@
 package br.com.ifba.repositoriowebback.infraestructure.exception;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import lombok.Data;
-
 import java.time.LocalDateTime;
 import java.util.Map;
+import lombok.Data;
 
 /** Corpo padronizado de todas as respostas de erro da API. */
 @Data
