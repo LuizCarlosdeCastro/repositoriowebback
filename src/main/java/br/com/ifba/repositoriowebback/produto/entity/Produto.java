@@ -3,8 +3,8 @@ package br.com.ifba.repositoriowebback.produto.entity;
 import br.com.ifba.repositoriowebback.categoria.entity.Categoria;
 import br.com.ifba.repositoriowebback.fabricante.entity.Fabricante;
 import br.com.ifba.repositoriowebback.infraestructure.entity.PersistenceEntity;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import java.math.BigDecimal;
 import lombok.Getter;
@@ -16,7 +16,7 @@ public class Produto extends PersistenceEntity {
     private BigDecimal preco;
     private int estoqueMinimo;
     private boolean exigeReceita;
-    @Lob private String imagem;
+    @Column(columnDefinition = "TEXT") private String imagem;
     @ManyToOne(optional = false) private Categoria categoria;
     @ManyToOne(optional = false) private Fabricante fabricante;
 }
